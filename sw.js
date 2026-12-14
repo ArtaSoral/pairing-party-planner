@@ -1,5 +1,5 @@
 /* Offline cache so the app works with no connection once it has loaded one time. */
-const CACHE = "pairing-party-v33";
+const CACHE = "pairing-party-v34";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-32.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png",
   "./css/style.css",
