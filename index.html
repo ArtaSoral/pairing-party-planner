@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6b1d37">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pairing Party">
+  <title>Pairing Party Planner</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="stylesheet" href="css/style.css">
+  <style id="pageStyle">@page { size: 8.5in 11in; margin: 0; }</style>
+</head>
+<body data-print="">
+  <header class="top noprint">
+    <button type="button" class="brand" id="brand" title="Go to Plan" aria-label="Pairing Party Planner: go to Plan">
+      <img src="icons/icon.svg" width="28" height="28" alt="">
+      <span>Pairing Party Planner</span>
+    </button>
+    <nav id="tabs" role="tablist">
+      <button data-view="plan" class="active">Plan</button>
+      <button data-view="menu">Menu</button>
+      <button data-view="cards">Cards</button>
+      <button data-view="library">Library</button>
+    </nav>
+  </header>
+
+  <main id="app">
+
+    <!-- ===================== PLAN ===================== -->
+    <section id="view-plan" class="view active">
+      <div class="planhead">
+        <div class="row between">
+          <h2>Plan your party</h2>
+          <button class="btn small ghost" data-action="newParty" title="Start a fresh party; your current one stays in the saved list">New party</button>
+        </div>
+        <p class="hint">Pick your wines, cheeses and condiments. Suggestions for anything missing appear below, then see your menu.</p>
+      </div>
+
+      <div class="panel">
+        <h2><span class="step">1</span> Wines I have <span class="muted">(optional)</span></h2>
+        <p class="hint">Pick the grape or style; pairings are based on it. You can add a bottle name later, on the Menu tab.</p>
+        <div class="addrow">
+          <div class="combo" data-combo="wines"><input id="wineStyle" placeholder="Style, e.g. Pinot Noir" autocomplete="off"><button type="button" class="combo-btn" aria-label="Show list" aria-haspopup="listbox" aria-expanded="false">&#9662;</button><div class="combo-list" role="listbox" hidden></div></div>
+          <button class="btn" data-action="addWine">Add</button>
+        </div>
+        <div id="wineChips" class="chips"></div>
+        <div id="wineEmpty" class="empty">No wines yet. Add what you have, or <a href="#" data-action="example">load an example</a>. Skip this and the app will suggest wines.</div>
+      </div>
+
+      <div class="panel">
+        <h2><span class="step">2</span> Cheeses I have <span class="muted">(optional)</span></h2>
+        <p class="hint">Pick the cheeses you have or plan to serve; pairings are based on them.</p>
+        <div class="addrow">
+          <div class="combo" data-combo="cheeses"><input id="cheeseIn" placeholder="e.g. Brie" autocomplete="off"><button type="button" class="combo-btn" aria-label="Show list" aria-haspopup="listbox" aria-expanded="false">&#9662;</button><div class="combo-list" role="listbox" hidden></div></div>
+          <button class="btn" data-action="addCheese">Add</button>
+        </div>
+        <div id="cheeseChips" class="chips"></div>
+        <div id="cheeseEmpty" class="empty">No cheeses yet. Skip this and the app will suggest cheeses.</div>
+      </div>
+
+      <div class="panel">
+        <h2><span class="step">3</span> Condiments I have <span class="muted">(optional)</span></h2>
+        <p class="hint">Pick the jams, nuts, fruit and spreads you have or plan to serve.</p>
+        <div class="addrow">
+          <div class="combo" data-combo="condiments"><input id="condIn" placeholder="e.g. Fig Jam" autocomplete="off"><button type="button" class="combo-btn" aria-label="Show list" aria-haspopup="listbox" aria-expanded="false">&#9662;</button><div class="combo-list" role="listbox" hidden></div></div>
+          <button class="btn" data-action="addCond">Add</button>
+        </div>
+        <div id="condChips" class="chips"></div>
+        <div id="condEmpty" class="empty">No condiments yet. Skip this and the app will suggest condiments.</div>
+      </div>
+
+      <div class="panel suggest-panel">
+        <h2><span class="step">4</span> Suggestions</h2>
+        <div id="suggestions"></div>
+      </div>
+
+      <div class="cta">
+        <button class="btn primary big" data-action="goMenu">See menu</button>
+      </div>
+
+      <div id="planPartySlot">
+      <details class="panel party-details noprint" id="partyDetails">
+        <summary>Party details <span class="muted">(optional)</span> <span class="muted brief" id="partyBrief"></span></summary>
+        <p class="hint">Fill these in for richer menus: how much to buy, pour sizes and a titled, dated menu. Skip them and the app uses sensible defaults.</p>
+        <div class="row between wrap">
+          <label class="inline">Saved party <select id="partySel" aria-label="Saved parties"></select></label>
+          <div class="row gap">
+            <button class="btn small" data-action="newParty">New</button>
+            <button class="btn small ghost" data-action="delParty">Delete</button>
+          </div>
+        </div>
+        <div class="grid">
+          <label>Name <input id="pTitle" type="text" placeholder="Friday Wine &amp; Cheese Night"></label>
+          <label>Date <input id="pDate" type="date"></label>
+          <label>Guests <input id="pGuests" type="number" min="1" max="200" inputmode="numeric"></label>
+          <label>Pour size
+            <select id="pPour"><option value="2">2 oz tasting</option><option value="3">3 oz</option><option value="5">5 oz glass</option></select>
+          </label>
+          <label>Cheese per guest
+            <select id="pCheeseOz"><option value="3">3 oz (light)</option><option value="4">4 oz (typical)</option><option value="6">6 oz (dinner)</option></select>
+          </label>
+        </div>
+        <h3 class="sub-h">Board size and suggestions</h3>
+        <div class="row gap wrap">
+          <label class="inline">Cheeses on the board
+            <select id="pTargetCheeses"></select>
+          </label>
+          <label class="check"><input type="checkbox" id="pSuggest"> Recommend more cheeses to fill the board</label>
+        </div>
+        <div class="row gap wrap">
+          <label class="inline">Condiments to serve
+            <select id="pTargetCond"></select>
+          </label>
+          <label class="check"><input type="checkbox" id="pOnlyOwned"> Only use the condiments I listed</label>
+        </div>
+        <div class="row gap wrap" id="targetWinesRow" hidden>
+          <label class="inline">Wines to suggest (when you only list cheeses)
+            <select id="pTargetWines"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+          </label>
+        </div>
+      </details>
+      </div>
+    </section>
+
+    <!-- ===================== MENU ===================== -->
+    <section id="view-menu" class="view">
+      <div class="menubar noprint">
+        <button class="btn" data-action="printMenu">Print menu</button>
+        <button class="btn primary" data-action="goCards">Make cards</button>
+      </div>
+      <div id="menuPartySlot" class="noprint"></div>
+      <div id="menuOut"></div>
+    </section>
+
+    <!-- ===================== CARDS ===================== -->
+    <section id="view-cards" class="view">
+      <div class="printbar noprint">
+        <div>
+          <h2>Your cards</h2>
+          <div id="cardsInfo" class="hint"></div>
+        </div>
+        <div class="printcta">
+          <button class="btn primary" id="printCardsBtn" data-action="printCards">Print cards</button>
+          <div class="hint">Print dialog: paper Letter, scale 100%, margins None, headers and footers off.</div>
+        </div>
+      </div>
+      <details class="customize-bar noprint" id="customizeBar">
+        <summary>Customize cards <span class="muted">card look, Avery sheet, which cards</span></summary>
+        <div class="customize-body">
+        <details class="panel">
+          <summary>1. Card look</summary>
+          <p class="hint">Defaults follow your Word design: Bodoni title, ornament divider, then each pairing with its wine. You can also upload artwork to sit behind the text.</p>
+          <div class="grid">
+            <label>Divider
+              <select id="dDivider"><option value="scroll">Scroll ornament</option><option value="leaf">Leaf sprig</option><option value="thin">Thin line with diamond</option><option value="none">None</option></select>
+            </label>
+            <label>Wine placement
+              <select id="dLayout"><option value="inline">After each item: Apple (Pinot Noir)</option><option value="below">Under each item</option><option value="heading">Once, under the divider (if one wine)</option></select>
+            </label>
+            <label>Frame
+              <select id="dFrame"><option value="double">Double line</option><option value="single">Single line</option><option value="none">None</option></select>
+            </label>
+            <label>Frame inset (in) <input id="dFrameInset" type="number" step="0.01" min="0" max="0.6"></label>
+            <label>Pairing lines per card
+              <select id="dMaxLines"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+            </label>
+            <label>Font
+              <select id="dFont">
+                <option value="'Bodoni MT', 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif">Bodoni (your design)</option>
+                <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+                <option value="'Palatino Linotype', Palatino, 'Book Antiqua', serif">Palatino</option>
+                <option value="'Trebuchet MS', Helvetica, sans-serif">Trebuchet</option>
+                <option value="'Segoe UI', Arial, sans-serif">Segoe UI / Arial</option>
+              </select>
+            </label>
+            <label>Base text size (pt) <input id="dBase" type="number" step="0.5" min="6" max="24"></label>
+            <label>Text align
+              <select id="dAlign"><option value="center">Center</option><option value="left">Left</option></select>
+            </label>
+            <label>Text color <input id="dColor" type="color"></label>
+            <label>Frame color <input id="dAccent" type="color"></label>
+          </div>
+          <div class="row gap wrap">
+            <label class="check"><input type="checkbox" id="dShowDesc"> Cheese description line</label>
+            <label class="check"><input type="checkbox" id="dShowNotes"> Small note under each pairing</label>
+          </div>
+          <div class="grid four">
+            <label>Text margin top (in) <input id="dInsetT" type="number" step="0.05" min="0"></label>
+            <label>right <input id="dInsetR" type="number" step="0.05" min="0"></label>
+            <label>bottom <input id="dInsetB" type="number" step="0.05" min="0"></label>
+            <label>left <input id="dInsetL" type="number" step="0.05" min="0"></label>
+          </div>
+          <label>Tasting tip text (for the optional tip card)
+            <textarea id="dTip" rows="3"></textarea>
+          </label>
+          <div class="row gap wrap">
+            <label>Background artwork (optional) <input type="file" id="designFile" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+            <label>Artwork fit
+              <select id="dFit"><option value="cover">Fill (crop edges)</option><option value="contain">Fit inside</option><option value="stretch">Stretch</option></select>
+            </label>
+            <button class="btn small ghost" data-action="clearDesign">Remove artwork</button>
+          </div>
+        </details>
+
+        <details class="panel">
+          <summary>2. Avery sheet</summary>
+          <label>Sheet type <select id="tPreset"></select></label>
+          <p class="hint warn" id="tNote"></p>
+          <div class="grid four">
+            <label>Columns <input id="tCols" type="number" min="1" max="10"></label>
+            <label>Rows <input id="tRows" type="number" min="1" max="12"></label>
+            <label>Card width (in) <input id="tW" type="number" step="0.01" min="0.5"></label>
+            <label>Card height (in) <input id="tH" type="number" step="0.01" min="0.5"></label>
+            <label>Left margin (in) <input id="tLeft" type="number" step="0.01" min="0"></label>
+            <label>Top margin (in) <input id="tTop" type="number" step="0.01" min="0"></label>
+            <label>Gap across (in) <input id="tHGap" type="number" step="0.01" min="0"></label>
+            <label>Gap down (in) <input id="tVGap" type="number" step="0.01" min="0"></label>
+          </div>
+          <div class="row gap wrap"><button class="btn small ghost" data-action="printTest">Print alignment test (use plain paper first)</button></div>
+          <label class="check"><input type="checkbox" id="tFold"> Tent card: print the card on both halves (top half upside-down) so both sides read correctly when folded</label>
+        </details>
+
+        <details class="panel">
+          <summary>3. Which cards</summary>
+          <div class="row gap wrap">
+            <label class="check"><input type="checkbox" id="cCheese" checked> Cheese pairing cards</label>
+            <label class="check"><input type="checkbox" id="cWine"> Wine cards</label>
+            <label class="check"><input type="checkbox" id="cCond"> Condiment cards</label>
+            <label class="check"><input type="checkbox" id="cTip"> One tasting-tip card</label>
+            <label class="inline">Start at position <input id="cStart" type="number" min="1" value="1" class="w60"></label>
+            <label class="inline">Copies of each <input id="cCopies" type="number" min="1" max="10" value="1" class="w60"></label>
+          </div>
+        </details>
+        </div>
+      </details>
+      <div id="sheetsOut" class="sheets"></div>
+    </section>
+
+    <!-- ===================== LIBRARY ===================== -->
+    <section id="view-library" class="view">
+      <div class="panel">
+        <h2>Pairing database</h2>
+        <div id="dbStatus" class="dbstatus"></div>
+        <p class="hint">The pairings live on this device. To refresh them, upload an Excel file in the same format (download the template or your current database to see it).</p>
+        <div class="row gap wrap">
+          <input type="file" id="xlsFile" accept=".xlsx,.xls,.xlsm">
+        </div>
+        <div class="row gap wrap">
+          <label class="check"><input type="radio" name="impMode" value="replace" checked> Replace everything</label>
+          <label class="check"><input type="radio" name="impMode" value="merge"> Merge (add &amp; update only)</label>
+        </div>
+        <div id="importReport"></div>
+        <p class="hint" id="dlNote"></p>
+        <div class="row gap wrap">
+          <button class="btn small" data-action="exportDb" title="Everything the app uses: the database with your local edits merged in">Download database + local edits (.xlsx)</button>
+          <button class="btn small ghost" data-action="exportTemplate">Download blank template</button>
+          <button class="btn small ghost" data-action="undoImport" id="undoBtn" hidden>Undo last import</button>
+          <button class="btn small ghost" data-action="resetDb">Restore starter database</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Your local edits</h2>
+        <p class="hint">Local edits are pairings you saved on this device, usually from the Menu tab's &ldquo;Needs your attention&rdquo; panel when the database has no match for a cheese. They override the database for the same pair, and they stay in place when you upload a new spreadsheet.</p>
+        <p class="hint">Pairings you change for just one party are not listed here; those live on the Menu tab.</p>
+        <div id="localEdits"></div>
+      </div>
+
+      <div class="panel">
+        <div class="row between wrap">
+          <h2>Browse</h2>
+          <div class="seg" id="browseSeg">
+            <button data-b="wines" class="active">Wines</button>
+            <button data-b="cheeses">Cheeses</button>
+            <button data-b="condiments">Condiments</button>
+          </div>
+        </div>
+        <input id="browseQ" type="search" placeholder="Search...">
+        <div id="browseOut" class="browse"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <datalist id="dlWines"></datalist>
+  <datalist id="dlCheeses"></datalist>
+  <datalist id="dlConds"></datalist>
+  <div id="toast" class="toast noprint" role="status"></div>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="js/seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+
+
+
